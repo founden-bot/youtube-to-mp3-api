@@ -1,0 +1,66 @@
+name: Every example, every day
+
+on:
+  schedule:
+    - cron: "20 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: daily
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SUPRSONIC_API_KEY: ${{ secrets.SUPRSONIC_API_KEY }}
+      TALK: https://www.youtube.com/watch?v=arj7oStGLkU
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+      - run: sudo apt-get update -qq && sudo apt-get install -qq -y ffmpeg jq libxml2-utils > /dev/null && mkdir found
+      # One after another, and the same talk each time: an account that asks for it again within the hour gets the same file, free.
+      - run: python daily/measure.py "$(date -u +%F)"
+      - run: ../examples/audio.sh "$TALK"
+        if: ${{ !cancelled() }}
+        working-directory: found
+      - run: node ../examples/audio.mjs "$TALK"
+        if: ${{ !cancelled() }}
+        working-directory: found
+      - run: php ../examples/audio.php "$TALK"
+        if: ${{ !cancelled() }}
+        working-directory: found
+      - run: python ../examples/captions.py "$TALK" en | tee captions.txt | cut -c1-200 && grep -q procrastinat captions.txt
+        if: ${{ !cancelled() }}
+        working-directory: found
+      - run: |
+          python ../examples/podcast.py "https://www.youtube.com/playlist?list=PLUl4u3cNGP63EdVPNLG3ToM6LaEUuStEY" https://podcast.example.com --first 1
+          xmllint --noout podcast/feed.xml && ls -la podcast
+        if: ${{ !cancelled() }}
+        working-directory: found
+      - run: |
+          pip install -q faster-whisper "av<17"
+          python ../examples/whisper.py "https://www.youtube.com/watch?v=jNQXAC9IVRw" --model base
+          grep -i elephants *.srt
+        if: ${{ !cancelled() }}
+        working-directory: found
+      - name: Publish what the files were
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        run: |
+          rm -rf found
+          git config user.name Suprsonic
+          git config user.email support@suprsonic.ai
+          git add README.md
+          git diff --cached --quiet || git commit -m "The files of $(date -u +%F)"
+          git push
