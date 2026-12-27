@@ -54,12 +54,12 @@ M4A is the sound as YouTube has it: YouTube stores AAC, and nothing is converted
 player that asks for MP3. It is made from the same source, so it is no better, only larger.
 
 <!-- sizes -->
-The same 14-minute [talk](https://www.youtube.com/watch?v=arj7oStGLkU) as both, on 2026-12-26:
+The same 14-minute [talk](https://www.youtube.com/watch?v=arj7oStGLkU) as both, on 2026-12-27:
 
 | | Sound | Size | Saved after |
 |---|---|---|---|
 | MP3 | MP3, 192 kbit/s, 44.1 kHz | 20.3 MB | 70 s |
-| M4A | AAC, 97 kbit/s, 44.1 kHz | 10.3 MB | 42 s |
+| M4A | AAC, 97 kbit/s, 44.1 kHz | 10.3 MB | 66 s |
 <!-- /sizes -->
 
 ## The request
