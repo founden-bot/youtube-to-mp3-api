@@ -44,7 +44,8 @@ jobs:
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q langchain-community langchain-classic "yt-dlp[default]" faster-whisper pydub audioop-lts
           pip list 2>/dev/null | grep -iE "^(langchain|yt-dlp|faster|torch|pydub)" | sed 's/^/  /'
-      - run: python whisper/langchain_loader.py "https://www.youtube.com/watch?v=jNQXAC9IVRw" 2>&1 | tail -3 | cut -c1-260 | sed 's/^/  alone: /'
+      - run: |
+          python whisper/langchain_loader.py "https://www.youtube.com/watch?v=jNQXAC9IVRw" 2>&1 | tail -3 | cut -c1-260 | sed 's/^/  alone: /'
       - run: |
           pip install -q yt-dlp-suprsonic
           python whisper/langchain_loader.py "https://www.youtube.com/watch?v=jNQXAC9IVRw" 2>&1 | grep -v "^\[download\] *[0-9]" | tail -12 | cut -c1-420 | sed 's/^/  plugin: /'
