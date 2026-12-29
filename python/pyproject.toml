@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "youtube-to-mp3-api"
+version = "0.1.0"
+description = "YouTube to MP3 API for Python: a link in, an MP3 or M4A file out, for Whisper, podcasts and audio datasets. Lists, playlists and channels too. No FFmpeg, also on servers YouTube blocks."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Suprsonic", email = "support@suprsonic.ai" }]
+keywords = ["youtube-to-mp3", "youtube-to-mp3-api", "youtube-audio-downloader", "youtube-audio-api", "whisper", "podcast", "audio-dataset", "m4a"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Programming Language :: Python :: 3",
+]
+dependencies = []
+
+[project.scripts]
+youtube-to-mp3-api = "youtube_to_mp3_api:main"
+
+[project.urls]
+Homepage = "https://suprsonic.ai/apis/video-download?utm_source=youtube-to-mp3-api&utm_medium=pypi"
+Pricing = "https://suprsonic.ai/plans?utm_source=youtube-to-mp3-api&utm_medium=pypi"
+Source = "https://github.com/founden-bot/youtube-to-mp3-api"
+Issues = "https://github.com/founden-bot/youtube-to-mp3-api/issues"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["youtube_to_mp3_api.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["youtube_to_mp3_api.py", "README.md", "LICENSE"]

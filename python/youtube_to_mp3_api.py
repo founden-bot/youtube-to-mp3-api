@@ -1,0 +1,101 @@
+"""The sound of YouTube videos as MP3 or M4A files, from Python or the command line. This one file needs nothing but Python:
+
+    youtube-to-mp3-api "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+    youtube-to-mp3-api links.txt --format m4a --folder sound
+    youtube-to-mp3-api "https://www.youtube.com/playlist?list=PLUl4u3cNGP63EdVPNLG3ToM6LaEUuStEY" --first 10
+
+    from youtube_to_mp3_api import mp3
+    path = mp3("https://www.youtube.com/watch?v=jNQXAC9IVRw", folder="sound")
+
+It takes links, text files with one link a line, playlists and channels (listing one costs 1 credit). Run it again for a list that
+grew: what the folder has already is not asked for twice.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+API = "https://suprsonic.ai/v1/video"
+KEY_PAGE = "https://suprsonic.ai/get-api-key?utm_source=youtube-to-mp3-api&utm_medium=cli"
+
+
+def call(what: str, body: dict) -> dict:
+    """One request to the API. A refusal raises with the reason it gives."""
+    request = urllib.request.Request(f"{API}/{what}", json.dumps(body).encode(), {
+        "Authorization": f"Bearer {os.environ['SUPRSONIC_API_KEY']}",
+        "Content-Type": "application/json",
+        "User-Agent": "youtube-to-mp3-api/python",
+    })
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            return json.load(response)["data"]
+    except urllib.error.HTTPError as refused:
+        error = (json.load(refused).get("error") or {}) if "json" in refused.headers.get("Content-Type", "") else {}
+        said = error.get("message") or f"HTTP {refused.code}"
+        raise RuntimeError(f"{said} {error['payment_url']}" if error.get("payment_url") else said) from None
+
+
+def mp3(url: str, folder: str | Path = ".", format: str = "mp3") -> Path:
+    """Saves the sound of one video and returns where. The file has its own name until it is whole."""
+    data = call("download", {"url": url, "format": format})
+    while data["status"] == "processing":  # a long recording: asking again is free
+        time.sleep(data["retry_after_seconds"])
+        data = call("download", {"job_id": data["job_id"]})
+    path = Path(folder) / data["filename"]
+    part = path.with_suffix(".part")
+    with urllib.request.urlopen(data["download_url"], timeout=120) as response, part.open("wb") as file:
+        shutil.copyfileobj(response, file)
+    part.replace(path)
+    return path
+
+
+def links_of(asked: str, first: int) -> list[str]:
+    if Path(asked).is_file():
+        return [line.strip() for line in Path(asked).read_text(encoding="utf-8").splitlines() if line.strip().startswith("http")]
+    if "playlist?" in asked or "/@" in asked or "/channel/" in asked:
+        return [video["url"] for video in call("info", {"url": asked, "max_videos": first})["videos"]]
+    return [asked]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="youtube-to-mp3-api", description="The sound of YouTube videos as MP3 or M4A files")
+    parser.add_argument("what", nargs="+", help="links, files with one link a line, playlists or channels")
+    parser.add_argument("--format", default="mp3", choices=["mp3", "m4a"], help="m4a is the sound as YouTube has it, half the size")
+    parser.add_argument("--folder", default=".")
+    parser.add_argument("--first", type=int, default=50, help="how many videos of a playlist or channel, up to 200")
+    options = parser.parse_args()
+    if not os.environ.get("SUPRSONIC_API_KEY"):
+        parser.error(f"set SUPRSONIC_API_KEY. A free key gives 12 files: {KEY_PAGE}")
+
+    folder = Path(options.folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    kept = folder / ".saved.json"
+    saved = json.loads(kept.read_text()) if kept.exists() else {}
+    links = [link for link in dict.fromkeys(link for asked in options.what for link in links_of(asked, options.first))
+             if not (folder / saved.get(f"{link} {options.format}", "/")).is_file()]
+
+    def one(link: str) -> bool:
+        try:
+            path = mp3(link, folder, options.format)
+        except (RuntimeError, OSError) as refused:  # private, deleted, not started yet: it costs nothing
+            print(f"did not come: {link}: {refused}", file=sys.stderr, flush=True)
+            return False
+        saved[f"{link} {options.format}"] = path.name
+        print(f"{path}  {path.stat().st_size / 1e6:.1f} MB", flush=True)
+        return True
+
+    with ThreadPoolExecutor(3) as at_once:
+        came = list(at_once.map(one, links))
+    kept.write_text(json.dumps(saved, indent=1))
+    return 0 if all(came) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

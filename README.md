@@ -46,7 +46,10 @@ export SUPRSONIC_API_KEY=omk_...
 python examples/audio.py "https://www.youtube.com/watch?v=arj7oStGLkU"
 ```
 
-They run [every day](https://github.com/founden-bot/youtube-to-mp3-api/actions/workflows/daily.yml) against the live API.
+In Python, for one link, a list, a playlist or a channel, `pip install youtube-to-mp3-api`, or without installing anything
+`docker run suprsonicai/youtube-to-mp3-api`: see [python](python). In Node.js, `npm install youtube-to-mp3-api`.
+
+The examples run [every day](https://github.com/founden-bot/youtube-to-mp3-api/actions/workflows/daily.yml) against the live API.
 
 ## MP3 or M4A?
 
