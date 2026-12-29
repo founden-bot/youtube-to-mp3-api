@@ -1,7 +1,7 @@
 """The same talk through Whisper's models on a machine without a graphics card: seconds, memory, and wrong words in a hundred
 against the captions people wrote for it.
 
-    pip install youtube-to-mp3-api faster-whisper jiwer
+    pip install youtube-to-mp3-api faster-whisper "av<17" jiwer
     python whisper/models.py tiny base small large-v3-turbo
 """
 

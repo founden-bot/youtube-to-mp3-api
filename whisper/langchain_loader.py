@@ -1,6 +1,6 @@
 """LangChain's own YoutubeAudioLoader, with Whisper on this machine. Nothing in it names Suprsonic: the yt-dlp plugin does the work.
 
-    pip install langchain-community langchain-classic "yt-dlp[default]" faster-whisper pydub torch yt-dlp-suprsonic
+    pip install langchain-community langchain-classic "yt-dlp[default]" faster-whisper "av<17" pydub torch yt-dlp-suprsonic
 """
 
 import sys
