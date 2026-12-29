@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
-      - run: pip install -q youtube-to-mp3-api faster-whisper jiwer
+      - run: pip install -q ./python faster-whisper jiwer && (cd python && python -m unittest discover tests)
       - run: python whisper/models.py tiny base small large-v3-turbo
   langchain:
     runs-on: ubuntu-latest

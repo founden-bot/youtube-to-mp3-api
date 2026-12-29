@@ -55,6 +55,7 @@ def call(what: str, body: dict) -> dict:
 
 def mp3(url: str, folder: str | Path = ".", format: str = "mp3") -> Path:
     """Saves the sound of one video and returns where. The file has its own name until it is whole."""
+    Path(folder).mkdir(parents=True, exist_ok=True)  # before the call: a folder that cannot be made costs nothing
     data = call("download", {"url": url, "format": format})
     while data["status"] == "processing":  # a long recording: asking again is free
         time.sleep(data["retry_after_seconds"])
