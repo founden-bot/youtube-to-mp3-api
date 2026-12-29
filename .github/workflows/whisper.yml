@@ -1,0 +1,50 @@
+name: Whisper on a server
+
+# By hand. What yt-dlp gets of YouTube's sound from a cloud machine, Whisper's models on its processor, and LangChain's loader.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SUPRSONIC_API_KEY: ${{ secrets.SUPRSONIC_API_KEY }}
+
+jobs:
+  alone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q "yt-dlp[default]"
+      - run: |
+          for id in jNQXAC9IVRw aqz-KE-bpKQ dQw4w9WgXcQ k5Z7sFwFF7Q UF8uR6Z6KLc arj7oStGLkU YE7VzlLtp-4 LXb3EKWsInQ; do
+            if yt-dlp -q --no-warnings --js-runtimes node -f "m4a/bestaudio/best" -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=$id" 2> why.txt; then echo "  arrived $id"; else echo "  refused $id $(head -c 110 why.txt)"; fi
+          done
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -q youtube-to-mp3-api faster-whisper jiwer
+      - run: python whisper/models.py tiny base small large-v3-turbo
+  langchain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -qq -y ffmpeg > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q langchain-community langchain-classic "yt-dlp[default]" faster-whisper pydub audioop-lts
+          pip list 2>/dev/null | grep -iE "^(langchain|yt-dlp|faster|torch|pydub)" | sed 's/^/  /'
+      - run: python whisper/langchain_loader.py "https://www.youtube.com/watch?v=jNQXAC9IVRw" 2>&1 | tail -3 | cut -c1-260 | sed 's/^/  alone: /'
+      - run: |
+          pip install -q yt-dlp-suprsonic
+          python whisper/langchain_loader.py "https://www.youtube.com/watch?v=jNQXAC9IVRw" 2>&1 | grep -v "^\[download\] *[0-9]" | tail -12 | cut -c1-420 | sed 's/^/  plugin: /'
