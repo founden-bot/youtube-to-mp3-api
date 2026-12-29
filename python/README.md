@@ -6,7 +6,7 @@ downloaders with "Sign in to confirm you're not a bot".
 
 ```bash
 pip install youtube-to-mp3-api
-export SUPRSONIC_API_KEY=omk_...
+uvx suprsonic login     # once: opens the sign-in page. Or: export SUPRSONIC_API_KEY=omk_...
 
 youtube-to-mp3-api "https://www.youtube.com/watch?v=jNQXAC9IVRw"
 youtube-to-mp3-api links.txt --format m4a --folder sound
