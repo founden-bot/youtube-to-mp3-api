@@ -50,7 +50,7 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: found
       - run: |
-          pip install -q faster-whisper "av<17"
+          pip install -q faster-whisper "av<19"
           python ../examples/whisper.py "https://www.youtube.com/watch?v=jNQXAC9IVRw" --model base
           grep -i elephants *.srt
         if: ${{ !cancelled() }}

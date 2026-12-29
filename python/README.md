@@ -34,6 +34,10 @@ file that does not come costs nothing. The package is one file with no dependenc
 
 ## A transcript with Whisper
 
+```bash
+pip install faster-whisper "av<19"     # the pin matters: faster-whisper 1.2.1 stops with "unexpected keyword argument 'metadata_errors'" on av 19
+```
+
 ```python
 from faster_whisper import WhisperModel
 from youtube_to_mp3_api import mp3
@@ -44,6 +48,8 @@ for part in WhisperModel("base").transcribe(str(sound))[0]:
 ```
 
 M4A is the sound as YouTube has it, half the size of the MP3, and Whisper reads it. Take MP3 for a program or player that asks for MP3.
+Which model to take on a server without a graphics card, and the same in LangChain: [YouTube audio for Whisper on a
+server](https://suprsonic.ai/articles/youtube-audio-whisper-server-langchain).
 Most talks and news have captions already: those come for 1 credit, without the sound, as in
 [captions.py](https://github.com/founden-bot/youtube-to-mp3-api/blob/main/examples/captions.py).
 

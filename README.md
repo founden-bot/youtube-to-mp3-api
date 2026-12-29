@@ -38,6 +38,7 @@ file that does not come costs nothing.
 |---|---|
 | [`audio.sh`](examples/audio.sh), [`audio.py`](examples/audio.py), [`audio.mjs`](examples/audio.mjs), [`audio.php`](examples/audio.php) | One file, in curl, Python, Node.js and PHP. They need nothing but the language, and wait for long recordings. |
 | [`whisper.py`](examples/whisper.py) | A transcript with times (SRT) of any YouTube video, made on your own machine by Whisper. |
+| [`whisper/`](whisper) | Which Whisper model to take on a server without a graphics card, and LangChain's own `YoutubeAudioLoader` working there: [what we measured](https://suprsonic.ai/articles/youtube-audio-whisper-server-langchain). |
 | [`captions.py`](examples/captions.py) | The transcript a video already has, for 1 credit and without its sound. |
 | [`podcast.py`](examples/podcast.py) | A playlist or channel as a podcast: every episode as M4A, and the RSS feed for your podcast app. |
 

@@ -1,6 +1,6 @@
 """A transcript with times of any YouTube video, made on your own machine by Whisper:
 
-    pip install faster-whisper "av<17"
+    pip install faster-whisper "av<19"
     python whisper.py "https://www.youtube.com/watch?v=arj7oStGLkU" --model small
 
 The sound comes from the API (2 credits), the text from Whisper, free. Many videos have captions already: captions.py asks
