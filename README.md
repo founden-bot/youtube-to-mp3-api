@@ -34,6 +34,9 @@ file that does not come costs nothing.
 
 ## Examples
 
+To keep a podcast archive in your own bucket, [save the missing episodes as M4A or MP3 directly to S3 or R2](https://github.com/founden-bot/youtube-to-s3#save-only-missing-recordings).
+You can check the cost for the whole playlist before saving a file.
+
 | | |
 |---|---|
 | [`audio.sh`](examples/audio.sh), [`audio.py`](examples/audio.py), [`audio.mjs`](examples/audio.mjs), [`audio.php`](examples/audio.php) | One file, in curl, Python, Node.js and PHP. They need nothing but the language, and wait for long recordings. |
